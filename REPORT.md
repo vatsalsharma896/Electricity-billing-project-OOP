@@ -116,13 +116,41 @@ these cases, including saving to and reloading from `data.json`.
 
 ## 6. Screenshots
 
-_Add these screenshots before submission:_
+### 6.1 Console app (`python3 main.py`)
 
-1. Console menu (`python3 main.py`) showing a calculated bill.
-2. Tkinter window (`python3 tkinter_app.py`) with consumers in the table.
-3. Streamlit web app dashboard in the browser.
-4. Streamlit "Add Consumer" page showing a bill breakdown.
-5. Deployed live app page (after deployment).
+Adding a domestic consumer, entering 250 units, calculating the slab bill
+(Rs. 1,650 energy charge + Rs. 50 fixed charge = Rs. 1,700) and viewing bills.
+
+![Console app showing menu, bill breakdown and all bills](screenshots/01-console.png)
+
+### 6.2 Tkinter desktop app (`python3 tkinter_app.py`)
+
+All five consumers in the table, with the bill breakdown for C105 (Messi,
+2022.80 units, total bill Rs. 21,100.80).
+
+![Tkinter window with consumers table and bill breakdown](screenshots/02-tkinter.png)
+
+### 6.3 Streamlit web app dashboard
+
+Dashboard of the deployed app: 5 consumers, 5 bills, 5743.60 total units and
+Rs. 60,079.60 total bill amount, with bill amount by consumer chart.
+
+![Streamlit dashboard with totals and chart](screenshots/03-streamlit-dashboard.png)
+
+### 6.4 Streamlit bill breakdown (commercial consumer)
+
+Calculate Bill page for C104 Rohan (Commercial, 2000 units): energy charge
+Rs. 23,200 + fixed charge Rs. 200 = Rs. 23,400, using the commercial slab
+rates inherited and overridden in `CommercialConsumer`.
+
+![Streamlit Calculate Bill page showing commercial bill breakdown](screenshots/04-streamlit-bill-breakdown.png)
+
+### 6.5 Deployed live app — View Bills
+
+The live app at https://electricity-billing-vatsal-896.streamlit.app/ showing
+all consumers and bills, with CSV/JSON download options.
+
+![Live app View Bills table with all five consumers](screenshots/05-live-app-view-bills.png)
 
 ## 7. Prompts Used (Vibe Coding)
 
