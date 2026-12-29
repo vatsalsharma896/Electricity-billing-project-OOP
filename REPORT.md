@@ -6,7 +6,7 @@
 **Due date:** 10 January 2027
 
 **GitHub link:** https://github.com/vatsalsharma896/Electricity-billing-project-OOP  
-**Live app link:** _to be added after Streamlit deployment_
+**Live app link:** https://electricity-billing-vatsal-896.streamlit.app/
 
 ## 1. Aim
 
@@ -95,7 +95,7 @@ the same logic. No billing calculation is duplicated anywhere.
 | 3. Desktop app | Simple Tkinter screen (`tkinter_app.py`) using `logic.py` | `tkinter_app.py` |
 | 4. Web app | Streamlit app (`streamlit_app.py`) using `logic.py`, code read and tested | `streamlit_app.py` |
 | 5. GitHub | Public repository with the code | https://github.com/vatsalsharma896/Electricity-billing-project-OOP |
-| 6. Deploy | Deploy on Streamlit Community Cloud | _pending_ |
+| 6. Deploy | Deploy on Streamlit Community Cloud | https://electricity-billing-vatsal-896.streamlit.app/ |
 
 Allocated features: add consumer ✔, enter units ✔, calculate slab
 bill ✔, view bills ✔, save data in JSON ✔, one inheritance example ✔,
