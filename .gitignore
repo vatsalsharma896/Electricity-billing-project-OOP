@@ -1,0 +1,9 @@
+# Saved consumer data (created automatically when the app runs)
+data.json
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# macOS folder settings
+.DS_Store
