@@ -31,7 +31,7 @@ class ElectricityBillingApp:
         self.root.geometry("920x640")
         self.root.minsize(820, 560)
 
-        # BillingOffice loads data.json and provides every operation.
+        # BillingOffice loads data.db and provides every operation.
         self.office = BillingOffice()
 
         self.create_widgets()
@@ -298,7 +298,7 @@ class ElectricityBillingApp:
             messagebox.showerror(
                 "Cannot Save",
                 "The consumer could not be saved. Please check that "
-                "data.json can be written in the project folder.",
+                "data.db can be written in the project folder.",
             )
             return
 
@@ -342,7 +342,7 @@ class ElectricityBillingApp:
             messagebox.showerror(
                 "Cannot Save",
                 "The units could not be saved. Please check that "
-                "data.json can be written in the project folder.",
+                "data.db can be written in the project folder.",
             )
             return
 

@@ -244,7 +244,7 @@ def show_add_consumer(office):
     except OSError:
         st.error(
             "The consumer could not be saved. Please check that "
-            "data.json can be written in the project folder."
+            "data.db can be written in the project folder."
         )
         return
 
@@ -321,7 +321,7 @@ def show_calculate_bill(office):
     except OSError:
         st.error(
             "The units could not be saved. Please check that "
-            "data.json can be written in the project folder."
+            "data.db can be written in the project folder."
         )
 
 
@@ -400,7 +400,7 @@ def main():
         "Roll No.: 26UCES0315"
     )
 
-    # BillingOffice loads data.json and provides every operation.
+    # BillingOffice loads data.db and provides every operation.
     # Creating it on each run keeps the page in sync with the saved data.
     office = BillingOffice()
 

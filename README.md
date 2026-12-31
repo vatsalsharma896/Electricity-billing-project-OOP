@@ -17,7 +17,7 @@ a Tkinter desktop app and a Streamlit web app.
 2. Enter / update units consumed
 3. Calculate slab bill
 4. View all consumers and bills
-5. Data saved in a JSON file (`data.json`)
+5. Data saved in an SQLite database (`data.db`, using Python's built-in `sqlite3`)
 6. One example of inheritance: `CommercialConsumer` inherits from `Consumer`
 7. No crash on wrong input (empty fields, duplicate ID, unknown ID,
    negative or non-numeric units)
@@ -33,7 +33,7 @@ a Tkinter desktop app and a Streamlit web app.
 | `streamlit_app.py` | Streamlit web app using `logic.py` |
 | `requirements.txt` | Python packages needed for the web app (`streamlit`) |
 | `REPORT.md` | Short project report: class diagram, test cases, prompts used |
-| `data.json` | Saved consumers (created automatically; not committed to GitHub) |
+| `data.db` | SQLite database of saved consumers (created automatically; not committed to GitHub) |
 
 ## Class Diagram
 
@@ -121,6 +121,18 @@ Then open `http://localhost:8501` in the browser.
 3. Select the repository and set the main file to `streamlit_app.py`.
 4. Click **Deploy**.
 
-Note: on Streamlit Community Cloud, `data.json` is temporary demo storage
-and can reset when the app restarts. Locally, data is saved permanently
-in `data.json` in the project folder.
+Note: on Streamlit Community Cloud, `data.db` is temporary demo storage
+and can reset when the app restarts or redeploys. Locally, data is saved
+permanently in the SQLite database `data.db` in the project folder.
+
+## Database (SQLite)
+
+Consumers are stored in an SQLite database file, `data.db`, in a table
+named `consumers` with columns `consumer_id` (primary key), `name`,
+`address`, `consumer_type`, `units` and `business_name`. `BillingOffice`
+in `logic.py` creates the table automatically, saves with
+`save_data()` and loads with `load_data()`, recreating `Consumer` or
+`CommercialConsumer` objects from each row. SQLite is built into Python
+(`sqlite3` module), so no extra package is needed. If an old `data.json`
+file from the previous version exists and the database is empty, its
+consumers are migrated into SQLite automatically on the first run.

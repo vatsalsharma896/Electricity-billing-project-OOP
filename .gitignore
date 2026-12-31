@@ -1,4 +1,5 @@
 # Saved consumer data (created automatically when the app runs)
+data.db
 data.json
 
 # Python cache files

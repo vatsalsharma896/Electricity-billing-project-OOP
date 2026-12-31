@@ -12,12 +12,13 @@ be reused by main.py (console), tkinter_app.py and streamlit_app.py.
 Classes:
     Consumer           - a domestic electricity consumer
     CommercialConsumer - a commercial consumer (inherits from Consumer)
-    BillingOffice      - stores consumers, bills and the JSON data file
+    BillingOffice      - stores consumers and bills in an SQLite database
 """
 
 import json
 import math
 import os
+import sqlite3
 
 
 class Consumer:
@@ -95,7 +96,7 @@ class Consumer:
         }
 
     def to_dict(self):
-        """Convert this consumer into a dictionary for saving in JSON."""
+        """Convert this consumer into a dictionary for saving in the database."""
         return {
             "consumer_id": self.consumer_id,
             "name": self.name,
@@ -132,7 +133,7 @@ class CommercialConsumer(Consumer):
         )
 
     def to_dict(self):
-        """Convert this consumer into a dictionary for saving in JSON."""
+        """Convert this consumer into a dictionary for saving in the database."""
         data = super().to_dict()
         data["business_name"] = self.business_name
         return data
@@ -142,18 +143,73 @@ class BillingOffice:
     """
     Stores all consumers and handles adding, billing and saving data.
 
-    Data is saved in data.json in the same folder as logic.py, so the
-    program works correctly no matter which folder it is started from.
+    Data is saved in an SQLite database file, data.db, in the same
+    folder as logic.py, so the program works correctly no matter which
+    folder it is started from. SQLite is built into Python, so no extra
+    package has to be installed.
+
+    If an old data.json file from the previous version is found and the
+    database is still empty, its consumers are copied into SQLite once,
+    so existing data is not lost when shifting from JSON to SQLite.
     """
 
     def __init__(self, data_file=None):
+        project_folder = os.path.dirname(os.path.abspath(__file__))
+
         if data_file is None:
-            project_folder = os.path.dirname(os.path.abspath(__file__))
-            data_file = os.path.join(project_folder, "data.json")
+            data_file = os.path.join(project_folder, "data.db")
+            legacy_json_file = os.path.join(project_folder, "data.json")
+        elif str(data_file).endswith(".json"):
+            # Old code/tests may pass a JSON path; use a .db file beside it
+            # and treat the JSON file as the legacy data to migrate.
+            legacy_json_file = str(data_file)
+            data_file = legacy_json_file[:-5] + ".db"
+        else:
+            legacy_json_file = os.path.join(
+                os.path.dirname(os.path.abspath(str(data_file))), "data.json"
+            )
 
         self.data_file = data_file
+        self.legacy_json_file = legacy_json_file
         self.consumers = {}  # consumer_id -> Consumer object
         self.load_data()
+
+    def _connect(self):
+        """Open the SQLite database and make sure the table exists."""
+        connection = sqlite3.connect(self.data_file)
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS consumers (
+                consumer_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                address TEXT NOT NULL DEFAULT '',
+                consumer_type TEXT NOT NULL DEFAULT 'Domestic',
+                units REAL NOT NULL DEFAULT 0,
+                business_name TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        return connection
+
+    @staticmethod
+    def _consumer_from_data(item):
+        """Create the correct consumer object from one saved record."""
+        if item.get("consumer_type") == "Commercial":
+            consumer = CommercialConsumer(
+                item["consumer_id"],
+                item["name"],
+                item.get("address", ""),
+                item.get("business_name", ""),
+            )
+        else:
+            consumer = Consumer(
+                item["consumer_id"],
+                item["name"],
+                item.get("address", ""),
+            )
+
+        consumer.set_units(item.get("units", 0))
+        return consumer
 
     def add_consumer(self, consumer):
         """Add a new consumer. The consumer ID must be unique."""
@@ -208,45 +264,94 @@ class BillingOffice:
         return bills
 
     def save_data(self):
-        """Save all consumers in the JSON data file."""
-        data = [consumer.to_dict() for consumer in self.consumers.values()]
-
-        with open(self.data_file, "w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4, allow_nan=False)
-            file.write("\n")
+        """Save all consumers in the SQLite database."""
+        try:
+            with self._connect() as connection:
+                # Replace the saved rows with the current consumers.
+                # The "with" block commits only if every row is written.
+                connection.execute("DELETE FROM consumers")
+                connection.executemany(
+                    """
+                    INSERT INTO consumers (
+                        consumer_id, name, address,
+                        consumer_type, units, business_name
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    [
+                        (
+                            data["consumer_id"],
+                            data["name"],
+                            data["address"],
+                            data["consumer_type"],
+                            data["units"],
+                            data["business_name"],
+                        )
+                        for data in (
+                            consumer.to_dict()
+                            for consumer in self.consumers.values()
+                        )
+                    ],
+                )
+        except (OSError, sqlite3.Error) as error:
+            # Interfaces already handle OSError as a friendly save error.
+            raise OSError(f"Could not save data in {self.data_file}.") from error
 
     def load_data(self):
         """
-        Load consumers from the JSON data file if it exists.
+        Load consumers from the SQLite database.
 
-        If the file is missing or damaged, start with an empty list
-        instead of crashing.
+        On the first run after shifting from JSON, an existing
+        data.json file is migrated into SQLite if the database is
+        empty. If the database or old JSON file is damaged, start
+        with an empty list instead of crashing.
         """
-        if not os.path.exists(self.data_file):
+        try:
+            with self._connect() as connection:
+                rows = connection.execute(
+                    """
+                    SELECT consumer_id, name, address,
+                           consumer_type, units, business_name
+                    FROM consumers
+                    ORDER BY consumer_id
+                    """
+                ).fetchall()
+
+            for row in rows:
+                item = {
+                    "consumer_id": row[0],
+                    "name": row[1],
+                    "address": row[2],
+                    "consumer_type": row[3],
+                    "units": row[4],
+                    "business_name": row[5],
+                }
+                consumer = self._consumer_from_data(item)
+                self.consumers[consumer.consumer_id] = consumer
+
+        except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+            # Wrong or damaged data should not crash the program.
+            self.consumers = {}
+            return
+
+        if not self.consumers:
+            self._migrate_legacy_json()
+
+    def _migrate_legacy_json(self):
+        """Copy consumers from an old data.json file into SQLite once."""
+        if not os.path.exists(self.legacy_json_file):
             return
 
         try:
-            with open(self.data_file, "r", encoding="utf-8") as file:
+            with open(self.legacy_json_file, "r", encoding="utf-8") as file:
                 data = json.load(file)
 
             for item in data:
-                if item.get("consumer_type") == "Commercial":
-                    consumer = CommercialConsumer(
-                        item["consumer_id"],
-                        item["name"],
-                        item.get("address", ""),
-                        item.get("business_name", ""),
-                    )
-                else:
-                    consumer = Consumer(
-                        item["consumer_id"],
-                        item["name"],
-                        item.get("address", ""),
-                    )
-
-                consumer.set_units(item.get("units", 0))
+                consumer = self._consumer_from_data(item)
                 self.consumers[consumer.consumer_id] = consumer
 
+            if self.consumers:
+                self.save_data()
+
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            # Wrong or damaged data should not crash the program.
+            # A damaged old JSON file should not crash the program.
             self.consumers = {}

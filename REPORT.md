@@ -12,7 +12,7 @@
 
 To make one small OOP application and put it online: an Electricity
 Billing System that can add consumers, enter units consumed, calculate
-a slab-based bill and view all bills, with data saved in a JSON file.
+a slab-based bill and view all bills, with data saved in an SQLite database.
 
 ## 2. Classes and Design
 
@@ -20,7 +20,7 @@ a slab-based bill and view all bills, with data saved in a JSON file.
 |---|---|---|---|
 | `Consumer` | `consumer_id`, `name`, `address`, `consumer_type`, `units` | `set_units()`, `calculate_bill()`, `to_dict()` | A domestic electricity consumer and its slab bill |
 | `CommercialConsumer` | All of `Consumer`, plus `business_name` | `to_dict()` (overridden) | A commercial consumer; inherits from `Consumer` and overrides slab rates and fixed charge |
-| `BillingOffice` | `consumers` (dictionary), `data_file` | `add_consumer()`, `find_consumer()`, `enter_units()`, `calculate_bill()`, `view_bills()`, `save_data()`, `load_data()` | Stores all consumers and handles JSON saving/loading |
+| `BillingOffice` | `consumers` (dictionary), `data_file` | `add_consumer()`, `find_consumer()`, `enter_units()`, `calculate_bill()`, `view_bills()`, `save_data()`, `load_data()` | Stores all consumers and handles SQLite saving/loading |
 
 ### Class diagram
 
@@ -65,7 +65,7 @@ a slab-based bill and view all bills, with data saved in a JSON file.
                                | stores many Consumer /
                                | CommercialConsumer objects
                                v
-                          data.json
+                          data.db (SQLite)
 ```
 
 **Inheritance example:** `CommercialConsumer(Consumer)` reuses the
@@ -98,7 +98,7 @@ the same logic. No billing calculation is duplicated anywhere.
 | 6. Deploy | Deploy on Streamlit Community Cloud | https://electricity-billing-vatsal-896.streamlit.app/ |
 
 Allocated features: add consumer ✔, enter units ✔, calculate slab
-bill ✔, view bills ✔, save data in JSON ✔, one inheritance example ✔,
+bill ✔, view bills ✔, save data in an SQLite database ✔, one inheritance example ✔,
 no crash on wrong input ✔, 5 test cases ✔, clear names and comments ✔.
 
 ## 5. Test Cases
@@ -112,7 +112,7 @@ no crash on wrong input ✔, 5 test cases ✔, clear names and comments ✔.
 | 5 | Unknown consumer ID | Calculate bill for a non-existing ID | Error message, program keeps running | "No consumer found with ID ..." — Pass |
 
 The console, Tkinter and Streamlit versions were all tested with
-these cases, including saving to and reloading from `data.json`.
+these cases, including saving to and reloading from the SQLite database `data.db`, and migrating the old `data.json` consumers into SQLite.
 
 ## 6. Screenshots
 
@@ -191,7 +191,7 @@ The project shows the main OOP ideas in a small, complete application:
 classes and objects, inheritance with method/attribute overriding,
 encapsulation of data and behaviour inside classes, and reuse of one
 logic module by three different interfaces. Data persistence is done
-with a simple JSON file.
+with an SQLite database (`data.db`) using Python's built-in `sqlite3` module.
 
 ## 9. Viva Points
 
@@ -201,8 +201,11 @@ with a simple JSON file.
 - **Where is the bill calculated?** Only in `Consumer.calculate_bill()`
   in `logic.py`. Console, Tkinter and Streamlit all call it.
 - **How is data saved?** `BillingOffice.save_data()` writes all
-  consumers to `data.json`; `load_data()` recreates the correct
-  objects (Domestic or Commercial) when the program starts.
+  consumers into the `consumers` table of the SQLite database
+  `data.db`; `load_data()` recreates the correct objects (Domestic or
+  Commercial) when the program starts. SQLite needs no extra package
+  because `sqlite3` is built into Python, and old `data.json` data is
+  migrated into the database automatically on the first run.
 - **How is wrong input handled?** Validation raises `ValueError` with
   a clear message, and each interface catches it and shows the message
   instead of crashing.
