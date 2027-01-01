@@ -37,7 +37,20 @@ st.set_page_config(
 
 PAGE_CSS = """
 <style>
-.stApp { background: #f5f5f7; }
+.stApp { background: #f5f5f7; color: #1d1d1f; }
+/* Force dark text on the light background, even if the visitor's
+   Streamlit theme is dark (otherwise headings look transparent). */
+.stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp p, .stApp label, .stApp li { color: #1d1d1f; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+    color: #6e6e73 !important;
+}
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] label {
+    color: #1d1d1f !important;
+}
+.hero h1 { color: #fff !important; }
+.tariff h3, .receipt-head .who { color: #fff !important; }
 [data-testid="stSidebar"] { background: rgba(255,255,255,.92); border-right: 1px solid #e3e3e6; }
 [data-testid="stSidebar"] .stRadio label { font-weight: 600; }
 .block-container { padding-top: 1.6rem; max-width: 1180px; }
