@@ -125,6 +125,16 @@ PAGE_CSS = """
 .footer { color: #86868b; font-size: 13px; text-align: center; padding: 26px 0 6px; }
 .stButton > button, .stDownloadButton > button {
     border-radius: 980px; font-weight: 700; padding: .55rem 1.4rem;
+    background: #fff; color: #1d1d1f !important;
+    border: 1px solid #d2d2d7;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    border-color: #0071e3; color: #0060c9 !important;
+}
+button[data-testid="stBaseButton-primary"],
+.stButton > button[kind="primary"] {
+    background: #0071e3 !important; color: #fff !important;
+    border-color: #0071e3 !important;
 }
 div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; }
 </style>
