@@ -2,8 +2,7 @@
 
 **Student:** Vatsal Sharma  
 **Roll No.:** 26UCES0315  
-**Project:** OOP Project 2026-27 (BTech)  
-**Due date:** 10 January 2027  
+**Project:** OOP Project 2026-27 (BTech)    
 **Live app:** https://electricity-billing-vatsal-896.streamlit.app/
 
 A small object-oriented Python application to add electricity consumers,
